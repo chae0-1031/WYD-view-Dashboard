@@ -48,7 +48,7 @@ a{color:var(--c1)}
 
 <section>
   <h2>① 한눈에 비교: 광고 조회수 vs 인스타그램 릴스 조회수</h2>
-  <p class="sub">같은 날짜 기준 누적값이에요. 광고는 전 지면 합산(3초 이상 재생), 릴스는 인스타그램 릴스 탭의 조회수예요.</p>
+  <p class="sub">가장 최근 일자 기준 누적값이에요. 광고는 전 지면 합산(3초 이상 재생), 릴스는 인스타그램 릴스 탭의 조회수예요.</p>
   <div id="cmp"></div>
   <p class="note" id="cmpnote"></p>
 </section>
@@ -67,7 +67,7 @@ a{color:var(--c1)}
   <p class="sub">구글시트 "wyd 메타 데이터"에서 피드·릴스·스토리·탐색 홈 등 모든 노출 위치의 조회수를 합산했어요.</p>
   <div class="legend" id="leg2"></div>
   <svg id="ch2" viewBox="0 0 960 320"></svg>
-  <p class="note">시트에 30s_세로_new 소재는 없어서 30s_가로, 30s_세로만 표시돼요.</p>
+  <p class="note">30s_세로_new는 12/15에 교체돼서 시트에 광고 데이터가 들어오면 표시돼요.</p>
 </section>
 </main>
 <div class="tip" id="tip"></div>
@@ -148,38 +148,45 @@ const n=A['가로'].length,dates2=Array.from({length:n},(_,i)=>addDays(A.start_�
 const cum=a=>{let s=0;return a.map(v=>s+=v)};
 const off=dates2.indexOf(A.start_세로);
 const c1=cum(A['가로']),c2=Array(off).fill(null).concat(cum(A['세로']));
-const ser2=[{name:'30s_가로',color:'#4f9cff',values:c1},{name:'30s_세로',color:'#ff8a4c',values:c2}];
+const ser2=[{name:'30s_가로',color:'#4f9cff',values:c1},{name:'30s_세로',color:'#ff8a4c',values:c2},{name:'30s_세로_new (12/15 교체, 데이터 대기)',color:'#5fd4a0',values:[]}];
 legend('leg2',ser2);lineChart(document.getElementById('ch2'),dates2,ser2);
 
-// ① comparison
+// ① comparison (latest snapshot only)
 (function(){
   const lastAd=addDays(A.start_가로,A['가로'].length-1);
   function adCum(key,date){
     const arr=A[key],st=A['start_'+key];
+    if(!arr)return null;
     let i=Math.round((new Date(date+'T00:00:00Z')-new Date(st+'T00:00:00Z'))/864e5);
     if(i<0)return null;
     if(i>arr.length-1)i=arr.length-1;
     let s=0;for(let k=0;k<=i;k++)s+=arr[k];
     return {v:s,asof:addDays(st,i)};
   }
-  const COL={'30s_가로':'#4f9cff','30s_세로':'#ff8a4c'};
-  const wrap=document.getElementById('cmp');let html='',stale=false;
-  ['30s_가로','30s_세로'].forEach(name=>{
+  const COL={'30s_가로':'#4f9cff','30s_세로':'#ff8a4c','30s_세로_new':'#5fd4a0'};
+  const wrap=document.getElementById('cmp');let html='';
+  ['30s_가로','30s_세로','30s_세로_new'].forEach(name=>{
     const key=name.replace('30s_','');
-    H.forEach(h=>{
-      const ig=h[name];if(ig==null)return;
-      const ad=adCum(key,h.date);if(!ad)return;
-      if(ad.asof!==h.date)stale=true;
-      const ratio=ig/ad.v*100,times=ad.v/ig,gap=ad.v-ig;
-      html+=`<div class="cc"><h3><span style="color:${COL[name]}">● ${name}</span><span>${h.date}${ad.asof!==h.date?' (광고는 '+ad.asof.slice(5)+'까지)':''}</span></h3>
+    const ig=last[name];if(ig==null)return;
+    const ad=adCum(key,last.date);
+    const head=`<h3><span style="color:${COL[name]}">● ${name}</span><span>${last.date}${ad&&ad.asof!==last.date?' (광고는 '+ad.asof.slice(5)+'까지)':''}</span></h3>`;
+    if(!ad){
+      html+=`<div class="cc">${head}
+      <div class="row"><b>광고</b><div class="bar"></div><em>데이터 없음</em></div>
+      <div class="row"><b>릴스</b><div class="bar"><i style="width:100%;background:${COL[name]}"></i></div><em>${fmt(ig)}</em></div>
+      <div class="big">-<small>릴스 ÷ 광고</small></div>
+      <div class="sts"><span>12/15에 교체된 소재라 광고 데이터가 시트에 들어오면 표시돼요</span></div></div>`;
+      return;
+    }
+    const ratio=ig/ad.v*100,times=ad.v/ig,gap=ad.v-ig;
+    html+=`<div class="cc">${head}
       <div class="row"><b>광고</b><div class="bar"><i style="width:100%;background:#8b93a5"></i></div><em>${fmt(ad.v)}</em></div>
       <div class="row"><b>릴스</b><div class="bar"><i style="width:${Math.max(ratio,0.8)}%;background:${COL[name]}"></i></div><em>${fmt(ig)}</em></div>
       <div class="big">${ratio.toFixed(1)}%<small>릴스 ÷ 광고</small></div>
       <div class="sts"><span>광고가 릴스의 <b>${times.toFixed(1)}배</b></span><span>차이 <b>${fmt(gap)}</b>회</span></div></div>`;
-    });
   });
   wrap.className='cmp';wrap.innerHTML=html;
-  document.getElementById('cmpnote').textContent='광고 조회수는 메타 기준 "3초 이상 재생", 릴스 조회수는 인스타그램 릴스 탭 표시값이라 집계 기준이 달라요. 광고 데이터는 시트의 마지막 날짜('+lastAd.slice(5)+')까지예요. 30s_세로_new는 광고 데이터가 없어 비교에서 빠졌어요.';
+  document.getElementById('cmpnote').textContent='광고 조회수는 메타 기준 "3초 이상 재생", 릴스 조회수는 인스타그램 릴스 탭 표시값이라 집계 기준이 달라요. 광고 데이터는 시트의 마지막 날짜('+lastAd.slice(5)+')까지예요.';
 })();
 </script>
 </body>
