@@ -24,6 +24,19 @@ th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500}
 .note{font-size:12px;color:var(--mut);margin-top:8px}
 a{color:var(--c1)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.cc{border:1px solid var(--line);border-radius:12px;padding:14px;background:#14171d}
+.cc h3{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.cc h3 span{color:var(--mut);font-weight:400;font-size:12px}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}
+.row b{width:34px;color:var(--mut);font-weight:500}
+.bar{flex:1;height:18px;background:#0f1115;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.row em{font-style:normal;min-width:88px;text-align:right}
+.big{font-size:22px;font-weight:700;margin-top:10px}
+.big small{font-size:12px;color:var(--mut);font-weight:400;margin-left:6px}
+.sts{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:4px;flex-wrap:wrap}
+.sts b{color:var(--tx);font-weight:600}
 .tip{position:fixed;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:none;white-space:nowrap}
 </style>
 </head>
@@ -34,7 +47,14 @@ a{color:var(--c1)}
 <div class="cards" id="cards"></div>
 
 <section>
-  <h2>① 인스타그램 릴스 일자별 누적 조회수</h2>
+  <h2>① 한눈에 비교: 광고 조회수 vs 인스타그램 릴스 조회수</h2>
+  <p class="sub">같은 날짜 기준 누적값이에요. 광고는 전 지면 합산(3초 이상 재생), 릴스는 인스타그램 릴스 탭의 조회수예요.</p>
+  <div id="cmp"></div>
+  <p class="note" id="cmpnote"></p>
+</section>
+
+<section>
+  <h2>② 인스타그램 릴스 일자별 누적 조회수</h2>
   <p class="sub">계정 릴스 탭에서 매일 읽어온 스냅샷이에요. 하루에 한 줄씩 쌓여요.</p>
   <div class="legend" id="leg1"></div>
   <svg id="ch1" viewBox="0 0 960 320"></svg>
@@ -43,8 +63,8 @@ a{color:var(--c1)}
 </section>
 
 <section>
-  <h2>② 메타 광고 릴스 지면 일자별 누적 조회수 (3초 이상 재생)</h2>
-  <p class="sub">구글시트 "wyd 메타 데이터"의 노출 위치가 Instagram 릴스인 행만 합산했어요. 광고로 발생한 조회라 ①보다 작아요.</p>
+  <h2>③ 메타 광고 일자별 누적 조회수 (전 지면 합산, 3초 이상 재생)</h2>
+  <p class="sub">구글시트 "wyd 메타 데이터"에서 피드·릴스·스토리·탐색 홈 등 모든 노출 위치의 조회수를 합산했어요.</p>
   <div class="legend" id="leg2"></div>
   <svg id="ch2" viewBox="0 0 960 320"></svg>
   <p class="note">시트에 30s_세로_new 소재는 없어서 30s_가로, 30s_세로만 표시돼요.</p>
@@ -60,16 +80,14 @@ a{color:var(--c1)}
   {"id":"30s_세로_new","url":"https://www.instagram.com/reel/DfgkSnpPEP5/","color":"#5fd4a0"}
  ],
  "history":[
+  {"date":"2026-12-01","30s_가로":93000,"30s_세로":16000},
+  {"date":"2026-12-10","30s_가로":967000,"30s_세로":57000},
   {"date":"2026-12-15","30s_가로":2808000,"30s_세로":1124000,"30s_세로_new":76000}
  ]
 }
 </script>
 <script id="ads" type="application/json">
-{
- "start_가로":"2026-11-06","start_세로":"2026-11-09",
- "가로":[6788,79972,75454,40663,17954,12235,27763,12312,20489,16647,11534,8684,10219,11598,11144,21169,22362,14920,9731,4513,7393,11172,22122,14225,5594,7595,6607,8140,10174,24918,12729,7936,4891,5074,7293,10613,14256,14611,7477],
- "세로":[1668,1691,585,522,499,529,343,194,164,217,784,3061,4756,4850,7411,5354,5535,5976,3865,3594,4226,1705,455,332,395,360,378,585,499,231,142,168,185,125,163,104]
-}
+{"start_가로":"2026-11-05","start_세로":"2026-11-09","가로":[1,107139,144505,116127,127490,117552,139749,199295,171068,170295,175431,184902,193388,172748,167789,84799,78124,87762,103139,87604,87820,83690,78153,76443,77859,33938,110321,110594,116395,116003,108278,121419,133555,139028,139013,117661,131141,119559,127414,83457],"세로":[50515,46650,54024,77098,73622,75740,76007,78436,87852,71875,108557,107982,94100,93385,122809,104427,108421,101051,90842,91463,89263,32236,41135,45131,48373,50308,42952,57194,60523,57191,57107,49611,52140,45878,49374,33828]}
 </script>
 
 <script>
@@ -117,9 +135,9 @@ const last=H[H.length-1],prev=H.length>1?H[H.length-2]:null;
 document.getElementById('asof').textContent=`기준일 ${last.date} · 스냅샷 ${H.length}회`;
 const tot=r=>S.reels.reduce((s,x)=>s+(r[x.id]||0),0);
 let cards=S.reels.map(r=>{
-  const d=prev?last[r.id]-prev[r.id]:null;
+  const d=(prev&&last[r.id]!=null&&prev[r.id]!=null)?last[r.id]-prev[r.id]:null;
   return `<div class="card"><div class="k"><i class="dot" style="background:${r.color}"></i><a href="${r.url}" target="_blank" rel="noopener">${r.id}</a></div><div class="v">${fmt(last[r.id])}</div><div class="d">${d==null?'전일 비교는 다음 스냅샷부터':'전 스냅샷 대비 +'+fmt(d)}</div></div>`}).join('');
-cards+=`<div class="card"><div class="k">릴스 3개 합계</div><div class="v">${fmt(tot(last))}</div><div class="d">${prev?'전 스냅샷 대비 +'+fmt(tot(last)-tot(prev)):'—'}</div></div>`;
+cards+=`<div class="card"><div class="k">릴스 3개 합계</div><div class="v">${fmt(tot(last))}</div><div class="d">${prev?'전 스냅샷 대비 +'+fmt(S.reels.reduce((s,x)=>s+((last[x.id]!=null&&prev[x.id]!=null)?last[x.id]-prev[x.id]:0),0)):'—'}</div></div>`;
 document.getElementById('cards').innerHTML=cards;
 const tb=document.getElementById('tb1');
 tb.innerHTML='<tr><th>일자</th>'+S.reels.map(r=>`<th>${r.id}</th>`).join('')+'<th>합계</th></tr>'+H.slice().reverse().map(h=>`<tr><td>${h.date}</td>`+S.reels.map(r=>`<td>${h[r.id]==null?'-':fmt(h[r.id])}</td>`).join('')+`<td>${fmt(tot(h))}</td></tr>`).join('');
@@ -132,6 +150,37 @@ const off=dates2.indexOf(A.start_세로);
 const c1=cum(A['가로']),c2=Array(off).fill(null).concat(cum(A['세로']));
 const ser2=[{name:'30s_가로',color:'#4f9cff',values:c1},{name:'30s_세로',color:'#ff8a4c',values:c2}];
 legend('leg2',ser2);lineChart(document.getElementById('ch2'),dates2,ser2);
+
+// ① comparison
+(function(){
+  const lastAd=addDays(A.start_가로,A['가로'].length-1);
+  function adCum(key,date){
+    const arr=A[key],st=A['start_'+key];
+    let i=Math.round((new Date(date+'T00:00:00Z')-new Date(st+'T00:00:00Z'))/864e5);
+    if(i<0)return null;
+    if(i>arr.length-1)i=arr.length-1;
+    let s=0;for(let k=0;k<=i;k++)s+=arr[k];
+    return {v:s,asof:addDays(st,i)};
+  }
+  const COL={'30s_가로':'#4f9cff','30s_세로':'#ff8a4c'};
+  const wrap=document.getElementById('cmp');let html='',stale=false;
+  ['30s_가로','30s_세로'].forEach(name=>{
+    const key=name.replace('30s_','');
+    H.forEach(h=>{
+      const ig=h[name];if(ig==null)return;
+      const ad=adCum(key,h.date);if(!ad)return;
+      if(ad.asof!==h.date)stale=true;
+      const ratio=ig/ad.v*100,times=ad.v/ig,gap=ad.v-ig;
+      html+=`<div class="cc"><h3><span style="color:${COL[name]}">● ${name}</span><span>${h.date}${ad.asof!==h.date?' (광고는 '+ad.asof.slice(5)+'까지)':''}</span></h3>
+      <div class="row"><b>광고</b><div class="bar"><i style="width:100%;background:#8b93a5"></i></div><em>${fmt(ad.v)}</em></div>
+      <div class="row"><b>릴스</b><div class="bar"><i style="width:${Math.max(ratio,0.8)}%;background:${COL[name]}"></i></div><em>${fmt(ig)}</em></div>
+      <div class="big">${ratio.toFixed(1)}%<small>릴스 ÷ 광고</small></div>
+      <div class="sts"><span>광고가 릴스의 <b>${times.toFixed(1)}배</b></span><span>차이 <b>${fmt(gap)}</b>회</span></div></div>`;
+    });
+  });
+  wrap.className='cmp';wrap.innerHTML=html;
+  document.getElementById('cmpnote').textContent='광고 조회수는 메타 기준 "3초 이상 재생", 릴스 조회수는 인스타그램 릴스 탭 표시값이라 집계 기준이 달라요. 광고 데이터는 시트의 마지막 날짜('+lastAd.slice(5)+')까지예요. 30s_세로_new는 광고 데이터가 없어 비교에서 빠졌어요.';
+})();
 </script>
 </body>
 </html>
