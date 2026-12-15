@@ -37,6 +37,7 @@ a{color:var(--c1)}
 .big small{font-size:12px;color:var(--mut);font-weight:400;margin-left:6px}
 .sts{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:4px;flex-wrap:wrap}
 .sts b{color:var(--tx);font-weight:600}
+.mb{padding:8px 0;border-top:1px solid var(--line)}.mb:first-of-type{border-top:0}.ml{font-size:12px;color:var(--mut);margin-bottom:2px}
 .tip{position:fixed;pointer-events:none;background:#000c;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:none;white-space:nowrap}
 </style>
 </head>
@@ -51,6 +52,10 @@ a{color:var(--c1)}
   <p class="sub">가장 최근 일자 기준 누적값이에요. 광고는 전 지면 합산(3초 이상 재생), 릴스는 인스타그램 릴스 탭의 조회수예요.</p>
   <div id="cmp"></div>
   <p class="note" id="cmpnote"></p>
+  <h3 style="font-size:14px;margin:22px 0 4px">월별로 나눠 보기 (11월 / 12월)</h3>
+  <p class="sub" style="margin-bottom:10px">월 안에서 늘어난 조회수끼리 비교해요. 릴스는 12/1 스냅샷을 11월 누적으로 보고, 12월은 최신값에서 뺀 값이에요.</p>
+  <div id="cmpm"></div>
+  <p class="note" id="cmpmnote"></p>
 </section>
 
 <section>
@@ -190,6 +195,43 @@ legend('leg2',ser2);lineChart(document.getElementById('ch2'),dates2,ser2);
   });
   wrap.className='cmp';wrap.innerHTML=html;
   document.getElementById('cmpnote').textContent='광고 조회수는 메타 기준 "3초 이상 재생", 릴스 조회수는 인스타그램 릴스 탭 표시값이라 집계 기준이 달라요. 광고 데이터는 시트의 마지막 날짜('+lastAd.slice(5)+')까지예요.';
+})();
+
+// ① monthly split
+(function(){
+  const COL={'30s_가로':'#4f9cff','30s_세로':'#ff8a4c','30s_세로_new':'#5fd4a0'};
+  const snapNov=H.find(x=>x.date==='2026-12-01');
+  function adMonth(key,m){
+    const arr=A[key];if(!arr)return null;
+    const st=A['start_'+key];let s=0;
+    arr.forEach((v,i)=>{if(addDays(st,i).slice(0,7)===m)s+=v});
+    return s;
+  }
+  function block(label,ad,ig,color){
+    if(ad==null||ad===0){
+      return `<div class="mb"><div class="ml">${label}</div>
+      <div class="row"><b>광고</b><div class="bar"></div><em>${ad==null?'데이터 없음':'0'}</em></div>
+      <div class="row"><b>릴스</b><div class="bar"><i style="width:${ig>0?100:0}%;background:${color}"></i></div><em>${fmt(ig)}</em></div>
+      <div class="sts"><span>비교할 광고 데이터 없음</span></div></div>`;
+    }
+    const r=ig/ad*100,mx=Math.max(ad,ig);
+    return `<div class="mb"><div class="ml">${label}</div>
+      <div class="row"><b>광고</b><div class="bar"><i style="width:${Math.max(ad/mx*100,0.8)}%;background:#8b93a5"></i></div><em>${fmt(ad)}</em></div>
+      <div class="row"><b>릴스</b><div class="bar"><i style="width:${Math.max(ig/mx*100,0.8)}%;background:${color}"></i></div><em>${fmt(ig)}</em></div>
+      <div class="sts"><span>릴스 ÷ 광고 <b>${r.toFixed(1)}%</b></span><span>광고가 릴스의 <b>${(ad/ig).toFixed(1)}배</b></span></div></div>`;
+  }
+  let out='';
+  ['30s_가로','30s_세로','30s_세로_new'].forEach(name=>{
+    const key=name.replace('30s_',''),latest=last[name];if(latest==null)return;
+    const nov=snapNov&&snapNov[name]!=null?snapNov[name]:(A[key]?null:0);
+    const igNov=nov, igDec=nov==null?null:latest-nov;
+    const adNov=adMonth(key,'2026-11'),adDec=adMonth(key,'2026-12');
+    out+=`<div class="cc"><h3><span style="color:${COL[name]}">● ${name}</span><span>월별</span></h3>`
+      +(igNov==null?`<div class="mb"><div class="ml">11월</div><div class="sts"><span>릴스 11월 값 없음</span></div></div>`:block('11월',adNov,igNov,COL[name]))
+      +(igDec==null?'':block('12월',adDec,igDec,COL[name]))+`</div>`;
+  });
+  const w=document.getElementById('cmpm');w.className='cmp';w.innerHTML=out;
+  document.getElementById('cmpmnote').textContent='12월 광고는 '+e0.slice(5)+'까지, 릴스는 '+last.date.slice(5)+'까지예요. 30s_세로_new는 12/15에 교체돼 11월 값이 없어요.';
 })();
 </script>
 </body>
