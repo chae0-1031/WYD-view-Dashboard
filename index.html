@@ -144,16 +144,19 @@ tb.innerHTML='<tr><th>일자</th>'+S.reels.map(r=>`<th>${r.id}</th>`).join('')+'
 
 // ② ads cumulative
 function addDays(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
-const n=A['가로'].length,dates2=Array.from({length:n},(_,i)=>addDays(A.start_가로,i));
-const cum=a=>{let s=0;return a.map(v=>s+=v)};
-const off=dates2.indexOf(A.start_세로);
-const c1=cum(A['가로']),c2=Array(off).fill(null).concat(cum(A['세로']));
-const ser2=[{name:'30s_가로',color:'#4f9cff',values:c1},{name:'30s_세로',color:'#ff8a4c',values:c2},{name:'30s_세로_new (12/15 교체, 데이터 대기)',color:'#5fd4a0',values:[]}];
+const keys=Object.keys(A).filter(k=>k.startsWith('start_')).map(k=>k.slice(6));
+const DAY=864e5,dd=(x,y)=>Math.round((new Date(x+'T00:00:00Z')-new Date(y+'T00:00:00Z'))/DAY);
+const s0=keys.map(k=>A['start_'+k]).sort()[0];
+const e0=keys.map(k=>addDays(A['start_'+k],A[k].length-1)).sort().pop();
+const dates2=Array.from({length:dd(e0,s0)+1},(_,i)=>addDays(s0,i));
+const PAL={'가로':'#4f9cff','세로':'#ff8a4c','세로_new':'#5fd4a0'};
+const ser2=keys.map(k=>{let s=0;const c=A[k].map(v=>s+=v);return {name:'30s_'+k,color:PAL[k]||'#c792ea',values:Array(dd(A['start_'+k],s0)).fill(null).concat(c)}});
+if(!keys.includes('세로_new'))ser2.push({name:'30s_세로_new (12/15 교체, 데이터 대기)',color:PAL['세로_new'],values:[]});
 legend('leg2',ser2);lineChart(document.getElementById('ch2'),dates2,ser2);
 
 // ① comparison (latest snapshot only)
 (function(){
-  const lastAd=addDays(A.start_가로,A['가로'].length-1);
+  const lastAd=e0;
   function adCum(key,date){
     const arr=A[key],st=A['start_'+key];
     if(!arr)return null;
