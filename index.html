@@ -227,7 +227,7 @@ legend('leg2',ser2);lineChart(document.getElementById('ch2'),dates2,ser2);
     const igNov=nov, igDec=nov==null?null:latest-nov;
     const adNov=adMonth(key,'2026-11'),adDec=adMonth(key,'2026-12');
     out+=`<div class="cc"><h3><span style="color:${COL[name]}">● ${name}</span><span>월별</span></h3>`
-      +(igNov==null?`<div class="mb"><div class="ml">11월</div><div class="sts"><span>릴스 11월 값 없음</span></div></div>`:block('11월',adNov,igNov,COL[name]))
+      +(name==='30s_세로_new'?'':igNov==null?`<div class="mb"><div class="ml">11월</div><div class="sts"><span>릴스 11월 값 없음</span></div></div>`:block('11월',adNov,igNov,COL[name]))
       +(igDec==null?'':block('12월',adDec,igDec,COL[name]))+`</div>`;
   });
   const w=document.getElementById('cmpm');w.className='cmp';w.innerHTML=out;
