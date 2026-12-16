@@ -145,7 +145,7 @@ let cards=S.reels.map(r=>{
 cards+=`<div class="card"><div class="k">릴스 3개 합계</div><div class="v">${fmt(tot(last))}</div><div class="d">${prev?'전 스냅샷 대비 +'+fmt(S.reels.reduce((s,x)=>s+((last[x.id]!=null&&prev[x.id]!=null)?last[x.id]-prev[x.id]:0),0)):'—'}</div></div>`;
 document.getElementById('cards').innerHTML=cards;
 const tb=document.getElementById('tb1');
-tb.innerHTML='<tr><th>일자</th>'+S.reels.map(r=>`<th>${r.id}</th>`).join('')+'<th>합계</th></tr>'+H.slice().reverse().map(h=>`<tr><td>${h.date}</td>`+S.reels.map(r=>`<td>${h[r.id]==null?'-':fmt(h[r.id])}</td>`).join('')+`<td>${fmt(tot(h))}</td></tr>`).join('');
+tb.innerHTML='<tr><th>일자</th>'+S.reels.map(r=>`<th>${r.id}</th>`).join('')+'<th>합계</th></tr>'+H.map(h=>`<tr><td>${h.date}</td>`+S.reels.map(r=>`<td>${h[r.id]==null?'-':fmt(h[r.id])}</td>`).join('')+`<td>${fmt(tot(h))}</td></tr>`).join('');
 
 // ② ads cumulative
 function addDays(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
@@ -223,7 +223,7 @@ legend('leg2',ser2);lineChart(document.getElementById('ch2'),dates2,ser2);
   let out='';
   ['30s_가로','30s_세로','30s_세로_new'].forEach(name=>{
     const key=name.replace('30s_',''),latest=last[name];if(latest==null)return;
-    const nov=snapNov&&snapNov[name]!=null?snapNov[name]:(A[key]?null:0);
+    const nov=snapNov&&snapNov[name]!=null?snapNov[name]:0;
     const igNov=nov, igDec=nov==null?null:latest-nov;
     const adNov=adMonth(key,'2026-11'),adDec=adMonth(key,'2026-12');
     out+=`<div class="cc"><h3><span style="color:${COL[name]}">● ${name}</span><span>월별</span></h3>`
